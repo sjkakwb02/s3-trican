@@ -4,6 +4,17 @@ An open-source ESP32-S3 triple-CAN hardware and firmware research project, with 
 
 基于 ESP32-S3 的开源三路 CAN 硬件与固件研究项目，计划支持 Wi-Fi 连接与安卓端集成。
 
+## Repository layout / 仓库目录
+
+| Path | Contents / 内容 |
+| --- | --- |
+| [hardware/](hardware/) | Schematics, PCB source, Gerbers and BOM / 原理图、PCB、Gerber 与 BOM |
+| [firmware/](firmware/) | Firmware source and versioned binaries / 固件源码与版本产物 |
+| [datasheets/](datasheets/) | Manufacturer datasheets and source index / 芯片数据手册与来源索引 |
+| [docs/](docs/) | Design proposals and research notes / 设计建议与研究记录 |
+
+See the [Rev A hardware proposal / Rev A 硬件建议](docs/hardware-rev-a-proposal.md). Empty artifact directories are reserved for future validated exports; no production-ready hardware or firmware has been released.
+
 ## English
 
 ### About the project
