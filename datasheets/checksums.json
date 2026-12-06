@@ -1,5 +1,11 @@
 [
   {
+    "file": "CJ13-160001610A20_CJ.pdf",
+    "pages": 6,
+    "bytes": 627220,
+    "sha256": "1b0c3b3efe3938eae61af45785bab92f5d1e9c373dd499298ce5450b0e94dd8c"
+  },
+  {
     "file": "ESP32-S3-WROOM-1_WROOM-1U_Espressif.pdf",
     "pages": 53,
     "bytes": 1280501,
@@ -10,6 +16,12 @@
     "pages": 4,
     "bytes": 3357425,
     "sha256": "1a25245c19b1de94d2fde4e6b3da4ff6536ddb378fc5325196340f2f80d634d8"
+  },
+  {
+    "file": "PTVSXS1UR_Nexperia.pdf",
+    "pages": 12,
+    "bytes": 692006,
+    "sha256": "09923aed7cdbad3f588a5d3069416b8d8af4b55356d9dbe99602248b005c60ed"
   },
   {
     "file": "SIT1044_SIT_V1.8_EN.pdf",

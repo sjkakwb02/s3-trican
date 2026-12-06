@@ -10,6 +10,8 @@ Retrieved on 2026-12-06. Third-party manufacturer documents are reference materi
 | TMI3411_TOLL.pdf | TMI3411 / 现图 5V 到 3.3V 电源 | https://atta.szlcsc.com/upload/public/pdf/source/20240902/9290080F08C54A7E04776087C2B1C32B.pdf |
 | WS2812B-2020-V6_WORLDSEMI.pdf | WS2812B-2020-V6 / 现图状态灯 | https://atta.szlcsc.com/upload/public/pdf/source/20251224/F76EF7A26414D3FF610A18D48FF0E420.pdf |
 | LM-ESDA33CP_LM.pdf | LM-ESDA33CP / 现图 USB ESD 保护 | https://atta.szlcsc.com/upload/public/pdf/source/20241225/C6CBFF367347A54959825CBADA34918F.pdf |
+| CJ13-160001610A20_CJ.pdf | CJ13-160001610A20 / 现图晶体，CL=16pF、-20~70°C，建议重选 | https://atta.szlcsc.com/upload/public/pdf/source/20200902/C712829_41ACF9BD8C00599EBC30BF7FE66AB7B8.pdf |
+| PTVSXS1UR_Nexperia.pdf | PTVS13VS1UR / 现图CAN保护候选，需重评负共模和电容 | https://atta.szlcsc.com/upload/public/pdf/source/20200102/C478011_F05D9968189F983388C839BB3EF367D6.pdf |
 
 XL2515 manufacturer product page: https://www.xinluda.com/en/CAN-Bus-controller/20250103618.html . The archived family PDF contains both Rev 1.2 and Rev 2.0 page markings; retain the original and confirm the ordering-code-specific specification before fabrication. Its opening page explicitly associates AEC-Q100 with XL2515-TSSQ, not XL2515QF20.
 
