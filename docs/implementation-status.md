@@ -2,6 +2,12 @@
 
 Date: 2026-12-06. Initial software foundation, not a validated vehicle product.
 
+## 0.2.0 passive parking observations
+
+Adds an independently implemented MIT receive-side parking-state/freshness guard based on a pinned MIT opendbc subset, status API/local webpage integration, persisted source selection and Kotlin status/API support. Synthetic-frame host tests pass. No CAN transmit path, Nag Killer, Continuous AP or Autopark activation is implemented. Mapping/checksum/vehicle compatibility remain unvalidated. No hardware debugging, flashing or Android compilation was performed. See [scope and offline checks](passive-parking-guard.md). The build record below refers to 0.1.0 until a new CI result is recorded.
+
+## 0.1.0 build record
+
 Implemented: three receive-only channels, hardware-matched GPIOs, external SPI controller mode/timing verification, IRQ wakeups, bounded capture buffer, error statistics, NVS settings, WPA2 AP, authenticated API/local webpage, dual-slot local OTA with rollback configuration. Kotlin Android source contains typed transport/status/configuration UI and a future firmware-release interface; Android compilation is deliberately deferred.
 
 Validated source commit: [`ee9fc78221134ca1083321ede96c3a81e8598542`](https://github.com/sjkakwb02/s3-trican/commit/ee9fc78221134ca1083321ede96c3a81e8598542). [GitHub Actions run 47638027508](https://github.com/sjkakwb02/s3-trican/actions/runs/47638027508): **passed**. Full ESP32-S3 ESP-IDF 5.5.0 cross-build and generated board/rollback/USB/watchdog configuration checks passed. Application sources produced no warnings in this run. Later documentation-only changes do not alter the validated firmware source.

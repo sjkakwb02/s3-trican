@@ -16,11 +16,21 @@ data class ChannelStatus(
     val overruns: Long,
     val lastError: Int,
 )
+data class ParkingGuardStatus(
+    val sourceBus: Int,
+    val rawState: Int,
+    val fresh: Boolean,
+    val pauseRequested: Boolean,
+    val reason: String,
+    val mappingValidated: Boolean,
+    val checksumVerified: Boolean,
+)
 data class DeviceStatus(
     val board: String,
     val version: String,
     val bootId: Long,
     val channels: List<ChannelStatus>,
+    val parkingGuard: ParkingGuardStatus? = null,
 )
 
 /** Blocking transport. Call on a worker; token is held in memory only. */
@@ -28,6 +38,13 @@ class DeviceApi(private val network: Network, private val token: String) {
     init { require(token.matches(Regex("[0-9a-f]{48}"))) { "Invalid API token / 令牌格式错误" } }
 
     fun status(): DeviceStatus = parseStatus(request("GET", "/api/v1/status"))
+
+    /** Select a passive source only; never enables vehicle control or CAN transmission. */
+    fun configureParkingSource(sourceBus: Int): DeviceStatus {
+        require(sourceBus in -1..2)
+        return parseStatus(request("PUT", "/api/v1/parking-guard",
+            JSONObject().put("source_bus", sourceBus).toString()))
+    }
 
     fun configure(channels: List<ChannelConfig>): DeviceStatus {
         require(channels.size == 3 && channels.map { it.bus }.toSet() == setOf(0, 1, 2))
@@ -91,6 +108,11 @@ class DeviceApi(private val network: Network, private val token: String) {
             )
         }
         require(channels.size == 3 && channels.map { it.config.bus }.toSet() == setOf(0, 1, 2))
-        return DeviceStatus(json.getString("board"), json.getString("version"), json.getLong("boot_id"), channels)
+        val guard = json.optJSONObject("parking_guard")?.let {
+            ParkingGuardStatus(it.getInt("source_bus"), it.getInt("raw_state"),
+                it.getBoolean("fresh"), it.getBoolean("pause_requested"), it.getString("reason"),
+                it.getBoolean("mapping_validated"), it.getBoolean("checksum_verified"))
+        }
+        return DeviceStatus(json.getString("board"), json.getString("version"), json.getLong("boot_id"), channels, guard)
     }
 }

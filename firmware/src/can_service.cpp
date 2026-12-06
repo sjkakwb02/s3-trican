@@ -71,8 +71,14 @@ void CanService::record_error(unsigned bus, esp_err_t error) {
     // Fail closed on SPI / controller faults. Re-enable explicitly via configuration.
     status_[bus].active = false;
     gpio_set_level(board::standby[bus], 1);
+    const int parking_bus = parking_guard_.snapshot(esp_timer_get_time()).source_bus;
+    if (parking_bus == static_cast<int>(bus))
+        parking_guard_.configure(parking_bus);
 }
 void CanService::stop_locked() {
+    // Restart/OTA/config changes invalidate previous observations immediately.
+    const int parking_bus = parking_guard_.snapshot(esp_timer_get_time()).source_bus;
+    parking_guard_.configure(parking_bus);
     for (unsigned bus = 0; bus < channel_count; ++bus) {
         gpio_set_level(board::standby[bus], 1);
         status_[bus].active = false;
@@ -153,6 +159,14 @@ unsigned CanService::frames(uint64_t after, Frame *out, unsigned limit, uint64_t
     Lock lock(mutex_);
     return ring_.read_after(after, out, limit, missed);
 }
+void CanService::configure_parking_guard(int source_bus) {
+    Lock lock(mutex_);
+    parking_guard_.configure(source_bus);
+}
+ParkingSnapshot CanService::parking_snapshot() {
+    Lock lock(mutex_);
+    return parking_guard_.snapshot(esp_timer_get_time());
+}
 void CanService::task_entry(void *self) {
     auto &service = *static_cast<CanService *>(self);
     ESP_ERROR_CHECK(esp_task_wdt_add(nullptr));
@@ -218,6 +232,7 @@ void CanService::poll() {
                 if (!available)
                     break;
                 frame.timestamp_us = esp_timer_get_time();
+                parking_guard_.observe(frame);
                 ring_.push(frame);
                 ++status_[bus].received;
             }

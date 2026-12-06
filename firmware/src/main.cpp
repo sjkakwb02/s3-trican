@@ -89,6 +89,11 @@ extern "C" void app_main() {
     }
     ESP_ERROR_CHECK(can_service.initialize());
     can_service.apply(config);
+    int parking_bus = -1;
+    result = trican::load_parking_source(parking_bus);
+    if (result != ESP_OK)
+        ESP_LOGE("config", "Parking source invalid; passive profile unconfigured");
+    can_service.configure_parking_guard(parking_bus);
     char ssid[32]{};
     ESP_ERROR_CHECK(start_wifi(credentials, ssid, sizeof(ssid)));
     ESP_ERROR_CHECK(trican::start_web_service(can_service, credentials));

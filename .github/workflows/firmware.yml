@@ -24,6 +24,8 @@ jobs:
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/src firmware/tests/model_test.cpp -o /tmp/model-test
           /tmp/model-test
+          g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/src firmware/tests/parking_guard_test.cpp -o /tmp/parking-test
+          /tmp/parking-test
       - name: Test release manifest validation
         run: python -m unittest discover -s tools/tests -v
       - name: Build ESP32-S3 firmware

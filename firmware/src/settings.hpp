@@ -55,6 +55,41 @@ inline esp_err_t load_config(Config &config) {
     config = candidate;
     return ESP_OK;
 }
+inline esp_err_t save_parking_source(int bus) {
+    if (bus < -1 || bus >= static_cast<int>(channel_count))
+        return ESP_ERR_INVALID_ARG;
+    const uint8_t bytes[]{1, static_cast<uint8_t>(bus < 0 ? 255 : bus)};
+    nvs_handle_t handle;
+    esp_err_t result = nvs_open("trican", NVS_READWRITE, &handle);
+    if (result != ESP_OK)
+        return result;
+    result = nvs_set_blob(handle, "parking_source", bytes, sizeof(bytes));
+    if (result == ESP_OK)
+        result = nvs_commit(handle);
+    nvs_close(handle);
+    return result;
+}
+inline esp_err_t load_parking_source(int &bus) {
+    bus = -1;
+    nvs_handle_t handle;
+    esp_err_t result = nvs_open("trican", NVS_READONLY, &handle);
+    if (result == ESP_ERR_NVS_NOT_FOUND)
+        return ESP_OK;
+    if (result != ESP_OK)
+        return result;
+    uint8_t bytes[2]{};
+    size_t size = sizeof(bytes);
+    result = nvs_get_blob(handle, "parking_source", bytes, &size);
+    nvs_close(handle);
+    if (result == ESP_ERR_NVS_NOT_FOUND)
+        return ESP_OK;
+    if (result != ESP_OK)
+        return result;
+    if (size != sizeof(bytes) || bytes[0] != 1 || (bytes[1] > 2 && bytes[1] != 255))
+        return ESP_ERR_INVALID_ARG;
+    bus = bytes[1] == 255 ? -1 : bytes[1];
+    return ESP_OK;
+}
 struct Credentials {
     char password[17]{};
     char token[49]{};

@@ -31,3 +31,7 @@ Records: decimal-string `sequence`/`timestamp_us`, integer `bus`/`id`/`dlc`, boo
 Size 1KiB–6MiB; total deadline 120s. Capture pauses and STB stays high. Writes inactive slot, verifies hash/ESP image and embedded project name (`s3-trican-rev-a`), then selects boot partition. Failure resumes capture and retains old boot selection. Success returns plain text and schedules reboot. ESP-IDF rejects a new upload during pending startup validation (first 30 seconds after OTA).
 
 Hash/model headers are not signatures. Downgrades are not prevented. HTTPS hosting, signed metadata/images and trust-key provisioning remain unimplemented. No endpoint transmits CAN frames, bridges buses, controls driving features or changes driver monitoring.
+
+## Passive parking observations (0.2.0)
+
+`GET /api/v1/status` adds `tx_blocked=true` and the `parking_guard` object. `PUT /api/v1/parking-guard` selects the passive source with exactly `{"source_bus":-1}` (unconfigured) or 0/1/2. All API authentication rules still apply. See [passive-parking-guard.md](passive-parking-guard.md) for decision rules and validation limits. `pause_requested=false` never grants permission to send; current firmware has no transmit path.

@@ -96,6 +96,10 @@ class MainActivity : Activity() {
                                 status.channels.forEach {
                                     append("CAN${it.config.bus}: active=${it.active}, RX=${it.received}, overrun=${it.overruns}, error=${it.lastError}\n")
                                 }
+                                status.parkingGuard?.let {
+                                    append("Parking observation / 泊车观测: ${it.reason}, pause=${it.pauseRequested}, fresh=${it.fresh}\n")
+                                    append("Experimental mapping / 实验映射; validated=${it.mappingValidated}, checksum=${it.checksumVerified}\n")
+                                }
                             }
                         }.onFailure { connected = false; output.text = it.message ?: "Connection failed" }
                         setBusy(false)

@@ -15,3 +15,9 @@ The Android Gradle wrapper/scripts are from [Gradle v8.9.0](https://github.com/g
 [hypery11/flipper-tesla-fsd](https://github.com/hypery11/flipper-tesla-fsd) remains a historical hardware/application reference. No code from that GPL-3.0-or-later project is incorporated. Driver-monitoring bypass, feature authorization changes and driving-control messages are excluded.
 
 Original firmware/android/tools software: MIT, see root `CODE_LICENSE.txt`. This does not relicense third-party files, datasheets or hardware artifacts.
+
+## Passive parking observation added in 0.2.0
+
+[commaai/opendbc](https://github.com/commaai/opendbc), commit `7ee5b97b6e8b6d456c2c257bf55ec481d99de42c`: MIT. A minimal DI_state/DI_autoparkState/counter/checksum-layout excerpt is included in `firmware/third_party/opendbc-di-state.dbc`, with the original MIT license alongside it. Our passive state/freshness/duplicate detection is independently implemented; there is no vehicle transmit/control code. Refer to [scope and limitations](passive-parking-guard.md).
+
+Tesla reference license/status rechecked at main commit `a0aa1ec347a9057d04d8f740923ea4d0b49b2556`: GPL-3.0-or-later. Nag Killer, Continuous AP and the upstream Autopark implementation were not copied or linked. Documentation of upstream features is not an implementation or compatibility guarantee.

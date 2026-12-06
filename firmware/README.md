@@ -12,6 +12,8 @@ ESP-IDF implementation for N16R8, one internal TWAI and two XL2515QF20 controlle
 
 三路仅监听，首次启动关闭。支持状态查询、监听配置和本地 OTA；无驾驶功能修改。XL2515 只有两个硬件接收缓冲区，中断和软件队列不能保证高负载不丢帧，需实测三路并发及 Wi-Fi 干扰。
 
+0.2.0 adds [passive parking observation / 被动泊车保护判定](../docs/passive-parking-guard.md). Default source is unconfigured; mapping/checksum remain unvalidated. This only reports a conservative pause request; CAN transmission is still unavailable. It is not an Autopark unlock or a driver-monitoring bypass.
+
 ## Build / 编译
 
 ```powershell
@@ -33,7 +35,7 @@ The bench CI artifact includes `bootloader.bin`, `partitions.bin`, application `
 Use `.pio/build/s3-trican/firmware.bin`, not a merged image. From the repository root:
 
 ```powershell
-python tools/release_manifest.py firmware/.pio/build/s3-trican/firmware.bin --version 0.1.0 --output firmware/binaries/manifest.json
+python tools/release_manifest.py firmware/.pio/build/s3-trican/firmware.bin --output firmware/binaries/manifest.json
 python tools/ota_upload.py firmware/.pio/build/s3-trican/firmware.bin
 ```
 

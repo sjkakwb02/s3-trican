@@ -99,6 +99,23 @@ esp_err_t status(httpd_req_t *request) {
         cJSON_AddStringToObject(root.get(), "version", esp_app_get_description()->version);
         cJSON_AddNumberToObject(root.get(), "boot_id", boot_id);
         cJSON_AddBoolToObject(root.get(), "tx_supported", false);
+        cJSON_AddBoolToObject(root.get(), "tx_blocked", true);
+        const auto parking = can->parking_snapshot();
+        cJSON *guard = cJSON_AddObjectToObject(root.get(), "parking_guard");
+        if (!guard)
+            return error(request, "500 Internal Server Error", "Out of memory");
+        cJSON_AddStringToObject(guard, "profile", parking_profile);
+        cJSON_AddNumberToObject(guard, "source_bus", parking.source_bus);
+        cJSON_AddNumberToObject(guard, "raw_state", parking.raw_state);
+        cJSON_AddBoolToObject(guard, "fresh", parking.fresh);
+        cJSON_AddBoolToObject(guard, "pause_requested", parking.pause_requested);
+        cJSON_AddBoolToObject(guard, "mapping_validated", parking.mapping_validated);
+        cJSON_AddBoolToObject(guard, "checksum_verified", parking.checksum_verified);
+        cJSON_AddStringToObject(guard, "reason", parking_reason_name(parking.reason));
+        cJSON_AddNumberToObject(guard, "age_ms", parking.age_ms);
+        add_u64(guard, "observations", parking.observations);
+        add_u64(guard, "rejected", parking.rejected);
+        add_u64(guard, "duplicate_counters", parking.duplicate_counters);
         cJSON_AddBoolToObject(root.get(), "paused", snapshot.paused);
         cJSON_AddNumberToObject(root.get(), "uptime_ms", esp_timer_get_time() / 1000);
         cJSON_AddNumberToObject(root.get(), "free_heap", esp_get_free_heap_size());
@@ -165,6 +182,23 @@ esp_err_t configure(httpd_req_t *request) {
         return error(request, "500 Internal Server Error", "Could not persist configuration");
     can->apply(config);
     return status(request); // active/last_error expose per-controller initialization results.
+}
+esp_err_t configure_parking(httpd_req_t *request) {
+    if (!authorized(request))
+        return error(request, "401 Unauthorized", "Invalid API token");
+    char body[128];
+    if (receive_body(request, body, sizeof(body)) != ESP_OK)
+        return error(request, "400 Bad Request", "Invalid parking profile body");
+    Json root(cJSON_ParseWithOpts(body, nullptr, true));
+    cJSON *bus = cJSON_GetObjectItemCaseSensitive(root.get(), "source_bus");
+    if (!cJSON_IsObject(root.get()) || cJSON_GetArraySize(root.get()) != 1 ||
+        !cJSON_IsNumber(bus) || bus->valuedouble != bus->valueint || bus->valuedouble < -1 ||
+        bus->valuedouble > 2)
+        return error(request, "400 Bad Request", "Expected source_bus: -1, 0, 1 or 2");
+    if (save_parking_source(bus->valueint) != ESP_OK)
+        return error(request, "500 Internal Server Error", "Could not persist parking source");
+    can->configure_parking_guard(bus->valueint);
+    return status(request);
 }
 esp_err_t frames(httpd_req_t *request) {
     if (!authorized(request))
@@ -318,6 +352,10 @@ constexpr char page[] = R"HTML(<!doctype html><html lang="en"><meta charset="utf
 <button id="refresh">Refresh / 刷新</button><pre id="status">Connect with the token printed on USB.</pre>
 <fieldset><legend>Capture configuration / 监听配置</legend><div id="channels"></div>
 <button id="save">Apply / 应用</button></fieldset>
+<fieldset><legend>Passive parking observation / 被动泊车状态</legend>
+<p>Experimental DBC profile; vehicle mapping unvalidated. No vehicle control. / 实验性状态解析，未验证车型映射，不控制车辆。</p>
+<select id="parkingbus"><option value="-1">Unconfigured / 未配置</option><option value="0">CAN0</option><option value="1">CAN1</option><option value="2">CAN2</option></select>
+<button id="parkingsave">Select observation source / 选择观测来源</button></fieldset>
 <fieldset><legend>Local OTA / 本地升级</legend><p>Use the application .bin and SHA256 from its trusted release manifest. / 选择应用固件并填写可信发布清单中的 SHA256。</p>
 <input id="image" type="file" accept=".bin"><input id="sha" placeholder="SHA256 (64 hex characters)" size="40">
 <button id="update">Upload / 升级</button></fieldset><pre id="message"></pre>
@@ -327,7 +365,8 @@ for(let bus=0;bus<3;bus++){const row=document.createElement('div');row.innerHTML
 function headers(){return {'Authorization':'Bearer '+$('token').value};}
 async function call(path,options={}){const response=await fetch(path,{...options,headers:{...headers(),...options.headers}});const text=await response.text();if(!response.ok)throw Error(text);return text;}
 async function run(fn){try{$('message').textContent='Working…';await fn();$('message').textContent='OK';}catch(e){$('message').textContent=e.message;}}
-$('refresh').onclick=()=>run(async()=>{const data=JSON.parse(await call('/api/v1/status'));$('status').textContent=JSON.stringify(data,null,2);for(const c of data.channels){$('e'+c.bus).checked=c.enabled;$('r'+c.bus).value=c.bitrate;}});
+$('refresh').onclick=()=>run(async()=>{const data=JSON.parse(await call('/api/v1/status'));$('status').textContent=JSON.stringify(data,null,2);for(const c of data.channels){$('e'+c.bus).checked=c.enabled;$('r'+c.bus).value=c.bitrate;}$('parkingbus').value=data.parking_guard.source_bus;});
+$('parkingsave').onclick=()=>run(async()=>{$('status').textContent=await call('/api/v1/parking-guard',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({source_bus:Number($('parkingbus').value)})});});
 $('save').onclick=()=>run(async()=>{const channels=[0,1,2].map(bus=>({bus,enabled:$('e'+bus).checked,bitrate:Number($('r'+bus).value)}));$('status').textContent=await call('/api/v1/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({channels})});});
 $('update').onclick=()=>run(async()=>{const image=$('image').files[0];if(!image||!image.name.endsWith('.bin')||!/^[a-fA-F0-9]{64}$/.test($('sha').value))throw Error('Select a .bin and a valid SHA256');$('status').textContent=await call('/api/v1/ota',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Board-Model':'s3-trican-rev-a','X-Firmware-SHA256':$('sha').value},body:image});});
 </script></html>)HTML";
@@ -367,6 +406,7 @@ esp_err_t start_web_service(CanService &service, const Credentials &credentials)
     const Route routes[]{{"/", HTTP_GET, index},
                          {"/api/v1/status", HTTP_GET, status},
                          {"/api/v1/config", HTTP_PUT, configure},
+                         {"/api/v1/parking-guard", HTTP_PUT, configure_parking},
                          {"/api/v1/frames", HTTP_GET, frames},
                          {"/api/v1/ota", HTTP_POST, update}};
     for (const auto &route : routes) {

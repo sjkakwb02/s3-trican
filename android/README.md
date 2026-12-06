@@ -11,3 +11,5 @@ Later build prerequisites: JDK17, SDK35, Gradle8.9, AGP8.7.3, Kotlin2.0.21. Vers
 `api/FirmwareUpdateContract.kt`: future suspend interface and HTTPS release model. No download repository/installer/signing key/public website implemented. Local OTA currently uses the device webpage or Python tool. No driving-feature or driver-monitoring controls.
 
 仍需后续编译、lint，以及 Wi-Fi+移动数据并存的真机测试。Activity 重建会清除内存令牌。
+
+0.2.0 adds typed passive parking status and a source-selection API method. The screen displays observation freshness/pause reason and unvalidated mapping/checksum flags. It does not offer Nag Killer, Continuous AP, or vehicle parking controls. No Android build was run.
