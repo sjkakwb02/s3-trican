@@ -26,6 +26,18 @@
 
 ## 开源连接器参考
 
+## 晶体负载电容补充核对
+
+对当前晶体，建议首板保留 C18/C19/C22/C23=18pF，选C0G/NP0、±5%、25V或50V、0402；备22pF与27pF用于台架调试。该值是首板起点，不是已验证的量产定值，也不能仅凭CL=16pF判断18pF错误。
+
+XL2515手册p70表13-1给出通用输入/输出内部电容10pF（25°C、1MHz、VDD=0V条件），并未给出3.3V振荡运行时OSC1/OSC2完整等效模型。不能忽略芯片端口电容，也不能直接把10pF作为精确的振荡器引脚电容。若仅作示例，假设两侧各有10pF端口电容、晶体两端等效PCB寄生为2pF，则(18+10)/2+2=16pF，解释了18pF可能合理；这不是对本板寄生的实测。
+
+简化公式CL=Cext/2+Cstray中，18pF、22pF、27pF分别对应需要总有效寄生7pF、5pF、2.5pF。前文27pF计算仅适用于假设2.5~3pF有效寄生的情形，不能据此要求更换。晶体自身C0是等效电路参数，不能再作为普通PCB寄生直接重复相加。
+
+最终通过CLKOUT缓冲输出测频（16MHz时复位默认/8约2MHz；也可配置分频）、启动时间、冷/热启动与供电变化测试确定。不要用普通探头直接加载OSC1/OSC2来判定频率。先确定宽温晶体最终料号及CL，再冻结电容；必要时依照XL2515振荡器章节核查驱动功率和Rp/Rs配置。
+
+## 开源连接器参考资料
+
 - LILYGO T-2CAN原理图中CAN P1/P2使用`WJ15EDGVC-3.81-4P`，属于3.81mm可插拔端子；`ZX-SH1.0-4PWT`是另外的扩展接口，不应误认为车辆CAN主连接器。原理图：https://github.com/Xinyuan-LilyGO/T-2Can/blob/main/project/T-2Can_V1.0.pdf 。原板隔离地/保护结构不能直接按信号名复制到本板。
 - PX4的CAN文档使用4针JST-GH，1.25mm锁扣连接器：https://github.com/PX4/PX4-Autopilot/blob/main/docs/en/can/index.md 。适合紧凑信号接口；JST GH目录额定1A（AWG26），线径/温度按具体料号确认。
 - LibreSolar BMS使用Molex Micro-Fit或Würth WR-MPC3连接电芯/温度线：https://github.com/LibreSolar/bms-c1/blob/main/manual/3-features.md 。这是连接器系列的工程参考，不是其CAN口使用证明。
