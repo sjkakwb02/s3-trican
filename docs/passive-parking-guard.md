@@ -27,3 +27,5 @@ Authenticated `PUT /api/v1/parking-guard` accepts exactly `{"source_bus": -1}` o
 ## Offline checks / 离线检查
 
 `firmware/tests/parking_guard_test.cpp` covers default/unknown, wrong ID/bus, release debounce, all maneuver states, reserved/SNA values, counter rollover/duplicates/gaps, staleness, source reset, malformed frames and regressing timestamps. These tests run on synthetic frames only. No board connection, replay to a vehicle, hardware debugging or vehicle test was performed.
+
+Source commit `81db48f030af71e061af27eac4add5f61688dea8` passed [ESP32-S3 CI build and offline checks](https://github.com/sjkakwb02/s3-trican/actions/runs/47646695246). Android was not compiled.

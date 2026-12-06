@@ -4,7 +4,9 @@ Date: 2026-12-06. Initial software foundation, not a validated vehicle product.
 
 ## 0.2.0 passive parking observations
 
-Adds an independently implemented MIT receive-side parking-state/freshness guard based on a pinned MIT opendbc subset, status API/local webpage integration, persisted source selection and Kotlin status/API support. Synthetic-frame host tests pass. No CAN transmit path, Nag Killer, Continuous AP or Autopark activation is implemented. Mapping/checksum/vehicle compatibility remain unvalidated. No hardware debugging, flashing or Android compilation was performed. See [scope and offline checks](passive-parking-guard.md). The build record below refers to 0.1.0 until a new CI result is recorded.
+Adds an independently implemented MIT receive-side parking-state/freshness guard based on a pinned MIT opendbc subset, status API/local webpage integration, persisted source selection and Kotlin status/API support. Synthetic-frame host tests pass. No CAN transmit path, Nag Killer, Continuous AP or Autopark activation is implemented. Mapping/checksum/vehicle compatibility remain unvalidated. No hardware debugging, flashing or Android compilation was performed. See [scope and offline checks](passive-parking-guard.md).
+
+Validated source: `81db48f030af71e061af27eac4add5f61688dea8`. [CI run 47646695246](https://github.com/sjkakwb02/s3-trican/actions/runs/47646695246) passed: model/parking synthetic-frame tests, release-manifest tests, full ESP32-S3 build, manifest generation and generated board/OTA/watchdog configuration checks. New host tests also passed locally with GCC C++17 and warnings treated as errors. No new bench binary is claimed hardware-validated; the local 0.1.0 artifact below remains a separate historical build.
 
 ## 0.1.0 build record
 
