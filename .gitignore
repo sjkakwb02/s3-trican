@@ -15,4 +15,5 @@ sdkconfig.s3-trican
 sdkconfig.s3-trican.old
 *.jks
 *.keystore
+firmware/binaries/local/
 

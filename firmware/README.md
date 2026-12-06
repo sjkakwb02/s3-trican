@@ -26,6 +26,8 @@ Native IDF 5.5.0: from this folder run `idf.py set-target esp32s3`, `idf.py buil
 
 Read SSID/password/token from USB console. Connect to the AP and open `http://192.168.4.1`. Enter token before accessing APIs. `enabled` is persisted intent; `active` confirms initialization. Standby low enables normal reception; controller listen-only prevents ACK/transmission.
 
+The bench CI artifact includes `bootloader.bin`, `partitions.bin`, application `firmware.bin` and generated configuration. For this ESP32-S3 partition layout their initial-flash offsets are respectively `0x0`, `0x8000`, `0x20000`. OTA accepts only the application binary; it does not update bootloader/partitions. Keep the initial bootloader and partition table consistent with this source tree.
+
 ## OTA / 升级
 
 Use `.pio/build/s3-trican/firmware.bin`, not a merged image. From the repository root:

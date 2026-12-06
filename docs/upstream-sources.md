@@ -10,6 +10,8 @@ Downloaded 2026-12-06 into a temporary research directory. Full upstream checkou
 
 MIT notices: `firmware/third_party/`. Adapted files retain attribution. Native ESP-IDF components and PlatformIO build packages retain their own upstream licenses.
 
+The Android Gradle wrapper/scripts are from [Gradle v8.9.0](https://github.com/gradle/gradle/tree/v8.9.0), with license at `android/gradle/LICENSE-Gradle.txt`. The Gradle distribution SHA256 is pinned in wrapper properties. Wrapper JAR SHA256: `498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17`.
+
 [hypery11/flipper-tesla-fsd](https://github.com/hypery11/flipper-tesla-fsd) remains a historical hardware/application reference. No code from that GPL-3.0-or-later project is incorporated. Driver-monitoring bypass, feature authorization changes and driving-control messages are excluded.
 
 Original firmware/android/tools software: MIT, see root `CODE_LICENSE.txt`. This does not relicense third-party files, datasheets or hardware artifacts.
