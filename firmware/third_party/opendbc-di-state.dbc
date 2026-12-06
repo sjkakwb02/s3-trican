@@ -1,0 +1,11 @@
+VERSION "opendbc 7ee5b97b6e8b6d456c2c257bf55ec481d99de42c excerpt"
+
+CM_ "MIT; Copyright (c) 2020, Comma.ai, Inc.; see opendbc-LICENSE.txt";
+CM_ "Source: opendbc/dbc/tesla_model3_party.dbc. Read-only experimental subset.";
+
+BO_ 646 DI_state: 8 ETH
+ SG_ DI_autoparkState : 25|4@1+ (1,0) [0|0] "" X
+ SG_ DI_locStatusCounter : 8|4@1+ (1,0) [0|0] "" X
+ SG_ DI_locStatusChecksum : 0|8@1+ (1,0) [0|0] "" X
+
+VAL_ 646 DI_autoparkState 0 "UNAVAILABLE" 1 "STANDBY" 2 "STARTED" 3 "ACTIVE" 4 "COMPLETE" 5 "PAUSED" 6 "ABORTED" 7 "RESUMED" 8 "UNPARK_COMPLETE" 9 "SELFPARK_STARTED" 15 "SNA" ;
