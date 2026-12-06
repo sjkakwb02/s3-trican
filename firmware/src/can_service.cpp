@@ -1,6 +1,7 @@
 #include "can_service.hpp"
 #include "board.hpp"
 #include "driver/twai.h"
+#include "esp_task_wdt.h"
 #include "esp_timer.h"
 #include "freertos/task.h"
 
@@ -154,8 +155,10 @@ unsigned CanService::frames(uint64_t after, Frame *out, unsigned limit, uint64_t
 }
 void CanService::task_entry(void *self) {
     auto &service = *static_cast<CanService *>(self);
+    ESP_ERROR_CHECK(esp_task_wdt_add(nullptr));
     while (true) {
         service.poll();
+        ESP_ERROR_CHECK(esp_task_wdt_reset());
         // External INT wakes immediately; timeout also services TWAI and diagnostics.
         ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(1));
     }

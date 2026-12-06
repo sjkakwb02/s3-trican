@@ -125,6 +125,8 @@ esp_err_t receive_body(httpd_req_t *request, char *buffer, size_t capacity) {
             return ESP_FAIL;
         received += count;
     }
+    if (std::memchr(buffer, 0, received))
+        return ESP_ERR_INVALID_ARG;
     buffer[received] = 0;
     return ESP_OK;
 }
@@ -156,7 +158,7 @@ esp_err_t configure(httpd_req_t *request) {
                          "Invalid channel, duplicate bus or unsupported bitrate");
         const unsigned index = bus->valueint;
         seen[index] = true;
-        config[index] = {cJSON_IsTrue(enabled), static_cast<uint32_t>(rate->valueint)};
+        config[index] = {cJSON_IsTrue(enabled) != 0, static_cast<uint32_t>(rate->valueint)};
     }
     // Persist intent first. Fail without changing active channels on NVS errors.
     if (save_config(config) != ESP_OK)

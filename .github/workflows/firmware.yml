@@ -21,6 +21,8 @@ jobs:
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/src firmware/tests/model_test.cpp -o /tmp/model-test
           /tmp/model-test
+      - name: Test release manifest validation
+        run: python -m unittest discover -s tools/tests -v
       - name: Build ESP32-S3 firmware
         working-directory: firmware
         run: python -m platformio run -e s3-trican
