@@ -1,0 +1,15 @@
+# Upstream source record / 上游来源记录
+
+Downloaded 2026-12-06 into a temporary research directory. Full upstream checkouts are not vendored. Inspected commits:
+
+| Project | Commit | License | Use |
+| --- | --- | --- | --- |
+| [autowp/arduino-mcp2515](https://github.com/autowp/arduino-mcp2515) | `737f0d536770dc7182bc18e0168f38a810f710a8` | MIT | Adapted 16MHz timings, register setup, receive decoding. Arduino transport replaced by receive-only ESP-IDF code. |
+| [Xinyuan-LilyGO/T-2Can](https://github.com/Xinyuan-LilyGO/T-2Can) | `b0ded818efa67fb55cdfb7ff12df5d52d895ebce` | MIT | TX7/RX6, SPI12/11/13 and CS10/INT8 reference. Upstream GPIO9 reset and 40MHz CAN-FD settings were not copied. Current board uses RESET16/18 and LED9. |
+| [idf-can-bus/mcp25xxx-multi-idf-can](https://github.com/idf-can-bus/mcp25xxx-multi-idf-can) | `0e02b2001b3990608e406fb4f0efdb0f94e50e4e` | MIT | Architecture reference: multiple instances, CS/INT and event-driven reception. Complete driver not copied. Upstream MCP25625 testing does not establish XL2515 compatibility. |
+
+MIT notices: `firmware/third_party/`. Adapted files retain attribution. Native ESP-IDF components and PlatformIO build packages retain their own upstream licenses.
+
+[hypery11/flipper-tesla-fsd](https://github.com/hypery11/flipper-tesla-fsd) remains a historical hardware/application reference. No code from that GPL-3.0-or-later project is incorporated. Driver-monitoring bypass, feature authorization changes and driving-control messages are excluded.
+
+Original firmware/android/tools software: MIT, see root `CODE_LICENSE.txt`. This does not relicense third-party files, datasheets or hardware artifacts.

@@ -1,0 +1,35 @@
+name: Firmware checks
+on:
+  push:
+    branches: [main, 'codex/**']
+    paths: ['firmware/**', 'tools/**', '.github/workflows/firmware.yml']
+  pull_request:
+    paths: ['firmware/**', 'tools/**', '.github/workflows/firmware.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned build frontend
+        run: python -m pip install platformio==6.2.0
+      - name: Test capture buffering and frame decoding
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/src firmware/tests/model_test.cpp -o /tmp/model-test
+          /tmp/model-test
+      - name: Build ESP32-S3 firmware
+        working-directory: firmware
+        run: python -m platformio run -e s3-trican
+      - name: Generate integrity manifest
+        run: python tools/release_manifest.py firmware/.pio/build/s3-trican/firmware.bin --output firmware/.pio/build/s3-trican/manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s3-trican-bench-build
+          path: |
+            firmware/.pio/build/s3-trican/firmware.bin
+            firmware/.pio/build/s3-trican/manifest.json
+          if-no-files-found: error

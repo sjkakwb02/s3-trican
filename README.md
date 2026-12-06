@@ -1,8 +1,8 @@
 # S3TriCAN
 
-An open-source ESP32-S3 triple-CAN hardware and firmware research project, with planned Wi-Fi connectivity and Android integration.
+An open-source ESP32-S3 triple-CAN hardware and firmware research project, with Wi-Fi diagnostics, local OTA and a Kotlin Android starter project.
 
-基于 ESP32-S3 的开源三路 CAN 硬件与固件研究项目，计划支持 Wi-Fi 连接与安卓端集成。
+基于 ESP32-S3 的开源三路 CAN 研究项目，提供 Wi-Fi 诊断、本地 OTA 固件源码与 Kotlin 安卓端预留工程。
 
 ## Repository layout / 仓库目录
 
@@ -10,10 +10,12 @@ An open-source ESP32-S3 triple-CAN hardware and firmware research project, with 
 | --- | --- |
 | [hardware/](hardware/) | Schematics, PCB source, Gerbers and BOM / 原理图、PCB、Gerber 与 BOM |
 | [firmware/](firmware/) | Firmware source and versioned binaries / 固件源码与版本产物 |
+| [android/](android/) | Kotlin Android starter, not compiled / Kotlin 安卓工程，暂未编译 |
+| [tools/](tools/) | Local OTA and release manifest tools / 本地 OTA 与发布清单工具 |
 | [datasheets/](datasheets/) | Manufacturer datasheets and source index / 芯片数据手册与来源索引 |
 | [docs/](docs/) | Design proposals and research notes / 设计建议与研究记录 |
 
-See the [Rev A hardware proposal / Rev A 硬件建议](docs/hardware-rev-a-proposal.md). Empty artifact directories are reserved for future validated exports; no production-ready hardware or firmware has been released.
+Start with the [firmware guide / 固件指南](firmware/README.md), [API v1 / 接口说明](docs/api-v1.md) and [implementation status / 实现状态](docs/implementation-status.md). Historical hardware proposals describe earlier schematic revisions. No production-ready hardware or firmware has been released.
 
 ## English
 
@@ -25,7 +27,7 @@ The proposed architecture combines the ESP32-S3's internal TWAI controller with 
 
 ### Current status
 
-The project is in the research and design stage. Hardware schematics, PCB layouts, firmware, and Android integration are planned work; they have not yet been implemented or validated in this repository. Three CAN channels are a hardware design goal and do not imply verified compatibility with any particular vehicle or vehicle feature.
+The project is in prototype development. Receive-only three-channel firmware, a local configuration/OTA webpage and a Kotlin Android starter are implemented in source. Hardware compatibility, load behavior and OTA recovery still require bench validation; Android is intentionally not compiled yet. Three channels do not imply compatibility with any particular vehicle or driving feature. See the implementation status for actual build/test results.
 
 ### Tribute and acknowledgments
 
@@ -49,7 +51,7 @@ S3TriCAN 致力于探索基于 ESP32-S3 的三路 CAN 接口设计与实现。�
 
 ### 当前阶段
 
-项目目前处于研究与设计阶段。原理图、PCB、固件及安卓端集成均为后续计划，尚未在本仓库中完成实现或验证。三路 CAN 是硬件设计目标，不代表已验证适配任何特定车辆或车辆功能。
+项目处于原型开发阶段，已开始实现三路只监听固件、本地配置/OTA 网页和 Kotlin 安卓端预留工程。硬件兼容性、并发负载和 OTA 恢复仍需台架验证；安卓端按要求暂不编译。三路 CAN 不代表已验证适配任何特定车辆或驾驶功能，实际编译与测试结果见实现状态文档。
 
 ### 致敬与感谢
 
