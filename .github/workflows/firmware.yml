@@ -7,6 +7,9 @@ on:
     paths: ['firmware/**', 'tools/**', '.github/workflows/firmware.yml']
 permissions:
   contents: read
+concurrency:
+  group: firmware-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -28,10 +31,15 @@ jobs:
         run: python -m platformio run -e s3-trican
       - name: Generate integrity manifest
         run: python tools/release_manifest.py firmware/.pio/build/s3-trican/firmware.bin --output firmware/.pio/build/s3-trican/manifest.json
+      - name: Verify compiled board and rollback configuration
+        run: python tools/check_build_config.py firmware/.pio/build/s3-trican/config/sdkconfig.json
       - uses: actions/upload-artifact@v4
         with:
           name: s3-trican-bench-build
           path: |
             firmware/.pio/build/s3-trican/firmware.bin
             firmware/.pio/build/s3-trican/manifest.json
+            firmware/.pio/build/s3-trican/bootloader.bin
+            firmware/.pio/build/s3-trican/partitions.bin
+            firmware/.pio/build/s3-trican/config/sdkconfig.json
           if-no-files-found: error
